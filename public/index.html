@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PT. Trust Holding</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <h1 id="title">PT. Trust Holding</h1>
+      <div class="lang-switch">
+        <button id="id-btn">ID</button>
+        <button id="en-btn">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="hero">
+      <h2 data-i18n-id="hero_title">Holding Company</h2>
+      <p data-i18n-id="hero_desc">Menyatukan usaha dan investasi untuk pertumbuhan yang berkelanjutan.</p>
+    </section>
+
+    <section id="feed">
+      <h3 data-i18n-id="feed_title">Unified Social Feed</h3>
+      <div id="posts"></div>
+    </section>
+
+    <section id="about">
+      <h3 data-i18n-id="about_title">Tentang / About</h3>
+      <p data-i18n-id="about_text">PT. Trust Holding adalah perusahaan induk yang fokus pada investasi strategis dan manajemen portofolio bisnis beragam.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© PT. Trust Holding</p>
+    </div>
+  </footer>
+
+<script>
+const socket = io();
+const postsEl = document.getElementById('posts');
+
+socket.on('connect', () => console.log('connected to socket'));
+socket.on('social_post', (data) => {
+  const el = document.createElement('div');
+  el.className = 'post';
+  const when = new Date().toLocaleString();
+  const content = data.post ? data.post.content || JSON.stringify(data.post) : JSON.stringify(data.payload);
+  el.innerHTML = `<strong>${data.platform}</strong> <span class="ts">${when}</span><div>${escapeHtml(content)}</div>`;
+  postsEl.prepend(el);
+});
+
+function escapeHtml(unsafe) {
+  return unsafe
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\"/g, "&quot;")
+    .replace(/\'/g, "&#039;");
+}
+
+// simple i18n
+const texts = {
+  id: {
+    hero_title: 'Holding Perusahaan',
+    hero_desc: 'Menyatukan usaha dan investasi untuk pertumbuhan yang berkelanjutan.',
+    feed_title: 'Feed Sosial Terpadu',
+    about_title: 'Tentang',
+    about_text: 'PT. Trust Holding adalah perusahaan induk yang fokus pada investasi strategis dan manajemen portofolio bisnis beragam.'
+  },
+  en: {
+    hero_title: 'Holding Company',
+    hero_desc: 'Uniting businesses and investments for sustainable growth.',
+    feed_title: 'Unified Social Feed',
+    about_title: 'About',
+    about_text: 'PT. Trust Holding is a holding company focused on strategic investments and portfolio management.'
+  }
+};
+
+function setLang(lang){
+  document.querySelectorAll('[data-i18n-id]').forEach(el=>{
+    const key = el.getAttribute('data-i18n-id');
+    el.textContent = texts[lang][key] || el.textContent;
+  });
+}
+
+document.getElementById('id-btn').addEventListener('click', ()=>setLang('id'));
+document.getElementById('en-btn').addEventListener('click', ()=>setLang('en'));
+
+// default language
+setLang('id');
+</script>
+</body>
+</html>

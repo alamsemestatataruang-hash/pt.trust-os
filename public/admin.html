@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin - PT. Trust Holding</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <h1>Admin Dashboard (Demo)</h1>
+    </div>
+  </header>
+  <main class="container">
+    <section>
+      <h3>Simulasikan Posting ke Platform</h3>
+      <form id="post-form">
+        <label>Platform:
+          <select id="platform">
+            <option>facebook</option>
+            <option>instagram</option>
+            <option>linkedin</option>
+            <option>twitter</option>
+            <option>youtube</option>
+            <option>telegram</option>
+          </select>
+        </label>
+        <br>
+        <label>Konten:
+          <textarea id="content" rows="4" cols="50">Demo posting dari PT. Trust Holding.</textarea>
+        </label>
+        <br>
+        <button type="submit">Post (simulasi)</button>
+      </form>
+
+      <h3>Webhook Test</h3>
+      <p>Anda dapat men-trigger webhook POST ke /webhook/:platform untuk menguji real-time feed.</p>
+    </section>
+  </main>
+
+<script>
+document.getElementById('post-form').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const platform = document.getElementById('platform').value;
+  const content = document.getElementById('content').value;
+  const res = await fetch('/api/post', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ platform, content })
+  });
+  const data = await res.json();
+  alert('Posted (simulated)');
+});
+</script>
+</body>
+</html>
